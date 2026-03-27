@@ -35,15 +35,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signUp = async (email: string, password: string, fullName: string) => {
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { full_name: fullName },
-        emailRedirectTo: window.location.origin,
-      },
-    });
-    return { error };
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName },
+          emailRedirectTo: window.location.origin,
+        },
+      });
+      
+      if (error) {
+        return { error };
+      }
+
+      // Create profile record for new user
+      if (data?.user?.id) {
+        const { error: profileError } = await supabase
+          .from("profiles")
+          .insert({
+            user_id: data.user.id,
+            full_name: fullName,
+            balance: 0,
+            welcome_bonus_claimed: false,
+          });
+        
+        if (profileError) {
+          console.error("Error creating profile:", profileError);
+          return { error: profileError };
+        }
+      }
+
+      return { error: null };
+    } catch (err) {
+      return { error: err };
+    }
   };
 
   const signIn = async (email: string, password: string) => {

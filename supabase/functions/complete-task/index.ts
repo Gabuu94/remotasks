@@ -45,6 +45,30 @@ serve(async (req) => {
 
     if (existing) throw new Error("Task already completed");
 
+    // Free plan check: max 2 approved tasks
+    const { data: activeSubscription } = await supabase
+      .from("subscriptions")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("status", "active")
+      .gte("expires_at", new Date().toISOString())
+      .limit(1)
+      .maybeSingle();
+
+    const freeTaskLimit = 2;
+    if (!activeSubscription) {
+      const { data: existingCompletions } = await supabase
+        .from("task_completions")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("status", "approved");
+
+      const completedCount = existingCompletions?.length || 0;
+      if (completedCount >= freeTaskLimit) {
+        throw new Error("Free task limit reached, please upgrade to a paid plan.");
+      }
+    }
+
     // Insert completion as approved
     const { error: insertError } = await supabase.from("task_completions").insert({
       user_id: user.id,

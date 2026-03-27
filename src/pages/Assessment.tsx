@@ -95,15 +95,50 @@ export default function Assessment() {
   const handleClaimBonus = async () => {
     setClaiming(true);
     try {
+      console.log("Claiming bonus for user:", user?.id);
       const { data, error } = await supabase.functions.invoke("claim-bonus");
-      if (error) throw error;
+      console.log("Claim bonus response:", { data, error });
+      
+      if (error) {
+        console.error("Claim bonus error:", error);
+        throw error;
+      }
+      
       if (data?.success) {
-        toast.success("KES 600 bonus credited to your account!");
-        queryClient.invalidateQueries({ queryKey: ["profile-balance"] });
-        queryClient.invalidateQueries({ queryKey: ["profile"] });
+        console.log("Bonus claimed successfully. New balance:", data.balance);
+        toast.success(`KES 600 bonus credited! New balance: KES ${data.balance}`);
+        
+        // Invalidate and refetch queries with the exact user ID
+        if (user?.id) {
+          console.log("Invalidating queries for user:", user.id);
+          // First invalidate the cache
+          await queryClient.invalidateQueries({ 
+            queryKey: ["profile-balance", user.id],
+            refetchType: 'active'
+          });
+          await queryClient.invalidateQueries({ 
+            queryKey: ["profile", user.id],
+            refetchType: 'active'
+          });
+          // Then explicitly refetch to ensure fresh data
+          console.log("Refetching balance queries...");
+          await queryClient.refetchQueries({ 
+            queryKey: ["profile-balance", user.id]
+          });
+          await queryClient.refetchQueries({ 
+            queryKey: ["profile", user.id]
+          });
+          console.log("Refetch complete");
+        }
+        // Wait a bit to ensure data is cached before navigation
+        await new Promise(resolve => setTimeout(resolve, 300));
+      } else {
+        console.error("Bonus claim failed:", data);
+        toast.error(data?.error || "Failed to claim bonus");
       }
     } catch (err: any) {
       console.error("Bonus claim error:", err);
+      toast.error("Failed to claim bonus. Please try again.");
     }
     setClaiming(false);
     navigate("/dashboard");

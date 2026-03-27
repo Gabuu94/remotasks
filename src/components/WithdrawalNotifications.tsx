@@ -14,43 +14,27 @@ const sampleWithdrawals = [
 ];
 
 export default function WithdrawalNotifications() {
-  const [notification, setNotification] = useState<{ phone: string; amount: number } | null>(null);
-  const [visible, setVisible] = useState(false);
+  const [index, setIndex] = useState(0);
   const [secondsAgo, setSecondsAgo] = useState(0);
 
   useEffect(() => {
-    const show = () => {
-      const item = sampleWithdrawals[Math.floor(Math.random() * sampleWithdrawals.length)];
-      setNotification(item);
+    const rotate = () => {
+      setIndex((prev) => (prev + 1) % sampleWithdrawals.length);
       setSecondsAgo(Math.floor(Math.random() * 30) + 2);
-      setVisible(true);
-      setTimeout(() => setVisible(false), 4000);
     };
 
-    const interval = setInterval(show, 12000 + Math.random() * 8000);
-    const initial = setTimeout(show, 4000);
-
-    return () => {
-      clearInterval(interval);
-      clearTimeout(initial);
-    };
+    rotate();
+    const interval = setInterval(rotate, 5000);
+    return () => clearInterval(interval);
   }, []);
 
-  if (!notification || !visible) return null;
+  const notification = sampleWithdrawals[index];
 
   return (
-    <div className="fixed top-4 right-4 z-[100] animate-in slide-in-from-right-full fade-in duration-500">
-      <div className="flex items-center gap-3 rounded-xl border border-green-500/30 bg-card/95 backdrop-blur-sm px-4 py-3 shadow-xl max-w-xs">
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-green-500/20 shrink-0">
-          <span className="text-sm font-bold text-green-400">M</span>
-        </div>
-        <div className="min-w-0">
-          <p className="text-sm font-medium truncate">
-            {notification.phone} withdrew <span className="text-green-400 font-bold">KES {notification.amount.toLocaleString()}</span>
-          </p>
-          <p className="text-xs text-muted-foreground">via M-Pesa • {secondsAgo}s ago</p>
-        </div>
-      </div>
+    <div className="rounded-xl border border-green-500/30 bg-card px-4 py-3 shadow-sm backdrop-blur-sm">
+      <p className="text-sm font-medium text-green-300">
+        {notification.phone} withdrew <span className="text-green-400 font-bold">KES {notification.amount.toLocaleString()}</span> • via M-Pesa • {secondsAgo}s ago
+      </p>
     </div>
   );
 }

@@ -53,8 +53,10 @@ export default function TaskDetail() {
     enabled: !!user,
   });
 
+  const freeTaskLimit = 2;
   const completedCount = completions?.filter(c => c.status === "approved").length || 0;
-  const hasReachedFreeLimit = !isActive && completedCount >= 1;
+  const remainingFreeTasks = Math.max(0, freeTaskLimit - completedCount);
+  const hasReachedFreeLimit = !isActive && completedCount >= freeTaskLimit;
 
   const handleSubmit = async () => {
     if (hasReachedFreeLimit) {
@@ -100,9 +102,14 @@ export default function TaskDetail() {
       </button>
 
       <div className="rounded-xl border border-border bg-card p-6">
-        <div className="mb-4 flex items-center gap-2">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
           <Badge variant="outline">{task.category}</Badge>
           <Badge variant="outline">{task.difficulty}</Badge>
+          {!isActive && (
+            <span className="rounded-md border border-purple-500/30 bg-purple-500/5 px-2 py-1 text-xs font-medium text-purple-400">
+              Free tasks left: {remainingFreeTasks}/{freeTaskLimit}
+            </span>
+          )}
         </div>
         <h1 className="mb-2 text-2xl font-bold">{task.title}</h1>
         <p className="mb-6 text-muted-foreground">{task.description}</p>
@@ -112,7 +119,9 @@ export default function TaskDetail() {
           <div className="rounded-lg border border-purple-500/30 bg-purple-500/5 p-6 text-center">
             <Lock className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
             <h3 className="mb-2 font-semibold">Free Task Limit Reached</h3>
-            <p className="mb-4 text-sm text-muted-foreground">Upgrade your account to continue earning with unlimited tasks.</p>
+            <p className="mb-2 text-sm text-muted-foreground">
+              You have completed {freeTaskLimit} free surveys. Upgrade your plan to do more tasks.
+            </p>
             <Button onClick={() => setShowPackage(true)} className="bg-purple-500 hover:bg-purple-600">View Packages</Button>
           </div>
         ) : existing ? (

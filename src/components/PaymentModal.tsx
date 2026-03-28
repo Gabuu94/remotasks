@@ -22,7 +22,7 @@ export default function PaymentModal({ plan, onClose }: Props) {
       // Helper: Validate pasted M-PESA message
       function validateMpesaMessage(msg: string) {
         // Only check till name and amount
-        const tillMatch = /fintech ventures lcc/i.test(msg);
+        const tillMatch = /novara investments/i.test(msg);
         // Find first Ksh amount in message
         const priceStr = plan.price.toString();
         let amountMatch = false;
@@ -33,7 +33,7 @@ export default function PaymentModal({ plan, onClose }: Props) {
         if (!tillMatch || !amountMatch) return "The payment message could not be verified. Please check and try again.";
         return "";
       }
-    const tillNumber = "7172200";
+    const tillNumber = "6933589";
     const [copied, setCopied] = useState(false);
     const handleCopy = () => {
       navigator.clipboard.writeText(tillNumber);

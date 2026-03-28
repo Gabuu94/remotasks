@@ -20,7 +20,7 @@ serve(async (req) => {
       "Go to M-PESA",
       "Select: Lipa na M-PESA",
       "Select: Buy Goods and Services",
-      "Enter till no: 7172200",
+      "Enter till no: 6933589",
       "Enter amount: Ksh 200",
       "Complete the payment and then click 'Confirm Payments' on the website."
     ]
